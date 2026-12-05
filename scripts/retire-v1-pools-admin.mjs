@@ -32,7 +32,7 @@
  *
  * Usage (never pass the mnemonic as a command-line argument -- it would be
  * saved in shell history):
- *   read -s ADMIN_MNEMONIC && export ADMIN_MNEMONIC
+ *   read -rs ADMIN_MNEMONIC && export ADMIN_MNEMONIC
  *   node scripts/retire-v1-pools-admin.mjs --step=1
  *   EXECUTE=true node scripts/retire-v1-pools-admin.mjs --step=1 --yes-mainnet
  *   (then --step=2, --step=3, --step=4, each after Hillary confirms the previous one on chain)
@@ -51,6 +51,13 @@ import networkPkg from "@stacks/network";
 const { STACKS_MAINNET } = networkPkg;
 import walletPkg from "@stacks/wallet-sdk";
 const { generateWallet } = walletPkg;
+import {
+  assertSigner,
+  broadcastGate,
+  describeGate,
+  loadMnemonic,
+  sendOrDryRun,
+} from "./lib/safe-signer.mjs";
 
 const API      = "https://api.hiro.so";
 const EXPLORER = "https://explorer.hiro.so/txid";
@@ -111,17 +118,14 @@ const STEPS = {
   },
 };
 
-const MNEMONIC = process.env.ADMIN_MNEMONIC;
-const EXECUTE  = process.env.EXECUTE === "true" && process.argv.includes("--yes-mainnet");
-const FEE      = BigInt(process.env.FEE ?? "50000"); // 0.05 STX default; override with FEE=...
+// This script only ever targets mainnet (the v1 pools exist nowhere else),
+// so the network is a fixed literal here, not an env choice.
+const gate = broadcastGate({ network: "mainnet", argv: process.argv, env: process.env });
+const FEE  = BigInt(process.env.FEE ?? "50000"); // 0.05 STX default; override with FEE=...
 
 const stepArg = process.argv.find((a) => a.startsWith("--step="));
 const STEP = stepArg ? Number(stepArg.slice("--step=".length)) : NaN;
 
-if (!MNEMONIC) {
-  console.error("ERROR: set ADMIN_MNEMONIC (the v1 pools' admin wallet, SPR9PQAN...)");
-  process.exit(1);
-}
 if (!STEPS[STEP]) {
   console.error("ERROR: pass exactly one --step=1, --step=2, --step=3 or --step=4 (run them one at a time, in order)");
   process.exit(1);
@@ -141,6 +145,7 @@ async function readOnly(contract, fn, args = []) {
 
 async function main() {
   const step = STEPS[STEP];
+  const MNEMONIC = await loadMnemonic("ADMIN_MNEMONIC");
   const wallet = await generateWallet({ secretKey: MNEMONIC, password: "" });
   const pk     = wallet.accounts[0].stxPrivateKey;
   const sender = privateKeyToAddress(pk, "mainnet");
@@ -153,7 +158,7 @@ async function main() {
   console.log(`  F-13: retire v1 pools' admin -- step ${STEP} of 4`);
   console.log("==========================================================");
   console.log(`  Step:     ${step.label}`);
-  console.log(`  Mode:     ${EXECUTE ? "LIVE — WILL BROADCAST" : "DRY RUN (nothing broadcast)"}`);
+  console.log(`  Mode:     ${describeGate(gate)}`);
   console.log(`  Signer:   ${sender}`);
   console.log(`  Balance:  ${bal.toFixed(3)} STX`);
   console.log(`  Nonce:    ${nonce}`);
@@ -162,7 +167,7 @@ async function main() {
   if (sender !== ADMIN) {
     console.error(`  ⚠ WARNING: signer is not the expected v1-pool admin (${ADMIN}).`);
     console.error(`    This call will fail with ERR-NOT-ADMIN unless this wallet is the admin.`);
-    if (EXECUTE) { console.error("    Aborting live run — load the admin mnemonic."); process.exit(1); }
+    if (gate.broadcast) assertSigner(sender, ADMIN); // throws, naming both addresses
   }
 
   console.log(`  Checking precondition: ${step.preconditionDescription}`);
@@ -181,9 +186,8 @@ async function main() {
     console.log();
   }
 
-  if (!EXECUTE) {
-    console.log("  Dry run complete. Re-run with EXECUTE=true --yes-mainnet to broadcast this one step.");
-    return;
+  if (!gate.broadcast) {
+    console.log("  Dry run — the transaction below is built and signed locally, nothing is sent.");
   }
 
   const tx = await makeContractCall({
@@ -197,8 +201,15 @@ async function main() {
     fee:               FEE,
     nonce,
   });
-  const res = await broadcastTransaction({ transaction: tx, network: STACKS_MAINNET });
-  if (res.error) { console.error(`  ✗ ${res.error} ${res.reason ?? ""}`); process.exit(1); }
+  const res = await sendOrDryRun(gate, tx, async (t) => {
+    const r = await broadcastTransaction({ transaction: t, network: STACKS_MAINNET });
+    if (r.error) throw new Error(`broadcast failed: ${r.error} ${r.reason ?? ""}`);
+    return r;
+  }, step.label);
+  if (!res) {
+    console.log("  Dry run complete. Re-run with EXECUTE=true --yes-mainnet to broadcast this one step.");
+    return;
+  }
 
   console.log(`  ✓ Broadcast: ${EXPLORER}/0x${res.txid}?chain=mainnet`);
   console.log();
