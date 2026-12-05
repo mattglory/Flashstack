@@ -54,7 +54,7 @@ Line numbers refer to `83d08de`.
 | 6 | Accounting manipulation | pool-v3 | A donation or over-repayment moves the cached share price and inflates `total-fees` (CR-3, CR-6) | **CONFIRMED** |
 | 7 | First-depositor inflation | v1 pools | A tiny first deposit plus a donation steals the next deposit (F-1, F-6) | **CONFIRMED** |
 | 8 | First-depositor inflation | v2 pools and all successors | Same attack | **FIXED** |
-| 9 | Decimal mismatch | pool-v3 | Share math overflows above 8 decimals and locks LPs in (CR-1) | **CONFIRMED** (fix pending merge, #121) |
+| 9 | Decimal mismatch | pool-v3 | Share math overflows above 8 decimals and locks LPs in (CR-1) | **FIXED** |
 | 10 | Decimal mismatch | pool-v3 | One flat share scale for every asset (pv3-F2) | **FIXED** |
 | 11 | Oracle manipulation | oracle-v2 | Push or set a false price | **MITIGATED** |
 | 12 | Oracle resolution and staleness | oracle-v2, sbtc-pool-v2 | The share price has no usable resolution and reads 0 mid-loan (F-11, F-12) | **CONFIRMED** |
@@ -75,7 +75,7 @@ Line numbers refer to `83d08de`.
 | 27 | Custody | live cores and pools | One admin key, no multisig or timelock | **CONFIRMED** |
 | 28 | Custody | gen-2 deployer `SP20XD46…` | What the deployer key still controls | **CONFIRMED** (Low) |
 
-**Counts (28 rows):** 11 CONFIRMED · 1 POSSIBLE-REQUIRES-REVIEW · 9 MITIGATED · 6 FIXED · 1 UNVERIFIED.
+**Counts (28 rows):** 10 CONFIRMED · 1 POSSIBLE-REQUIRES-REVIEW · 9 MITIGATED · 7 FIXED · 1 UNVERIFIED.
 
 ---
 
@@ -180,14 +180,13 @@ Line numbers refer to `83d08de`.
   - `flashstack-stx-pool-v2-hardening.test.ts`: "v2 defuses the inflation attack: victim protected, attacker cannot recover the donation"
   - `flashstack-pool-v3.test.ts`: "a tiny first deposit + a direct donation does not let the attacker steal from the victim"
 
-## 9. Decimal mismatch, overflow: CONFIRMED (fix pending merge)
+## 9. Decimal mismatch, overflow: FIXED
 
-- **Attacker:** none needed. It's triggered by an admin listing a token with more than 8 decimals.
+- **Attacker:** none needed. It was triggered by an admin listing a token with more than 8 decimals.
 - **Entry:** `add-asset`, then `deposit`.
-- **State change:** `share-scale = 10^decimals` makes `withdraw`, `deposit` and `get-lp-value` overflow uint128 at small balances. LPs can only exit in tiny pieces (CR-1).
-- **Defense today:** `MAX-DECIMALS u24` (`flashstack-pool-v3.clar:95`) is too high.
-- **Fix:** PR #121 lowers it to `u8` and turns the CR-1 tests into rejection tests at 9, 12, 18 and 24 decimals. Matt approved the change on 2026-10-15. Relabel this row FIXED once #121 merges.
-- **Test:** `pool-v3-counter-review.test.ts`, CR-1 block.
+- **State change:** `share-scale = 10^decimals` made `withdraw`, `deposit` and `get-lp-value` overflow uint128 at small balances. LPs could only exit in tiny pieces (CR-1).
+- **Defense:** `MAX-DECIMALS u8` (`flashstack-pool-v3.clar:98`); `add-asset` rejects anything above it (`:202`). PR #121 merged 2026-10-19 (Matt approved 2026-10-15).
+- **Test:** `pool-v3-counter-review.test.ts`, CR-1 block — rejection tests at 9, 12, 18 and 24 decimals.
 - **Follow-up:** `Flashstack-ajv.3.3`.
 
 ## 10. Decimal mismatch, flat scale: FIXED
