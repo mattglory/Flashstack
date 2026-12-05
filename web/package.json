@@ -32,7 +32,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "viem": {
-      "ws": "^8.21.0"
+      "ws": "^8.23.1"
     },
     "decode-uri-component": "^0.5.1",
     "source-map-js": "^1.2.2"
