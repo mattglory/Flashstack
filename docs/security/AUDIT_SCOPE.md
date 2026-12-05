@@ -179,6 +179,11 @@ declare load-bearing:
   against one name fails against the other.
 - The four deployed contracts with a one-step admin transfer (finding `BC1`) stay that way;
   the two-step fix exists only in the undeployed successors.
+- **External dependency: the sBTC signer set.** The protocol roles behind canonical sBTC
+  (`sbtc-registry` governance) can be reassigned by the signer set, and the contracts holding
+  them can mint, burn or lock **any** holder's sBTC — including the sBTC lenders in scope.
+  Inherent to sBTC, not specific to FlashStack; analysed in
+  [`CANONICAL_SBTC_REVIEW.md`](CANONICAL_SBTC_REVIEW.md) (§ Protocol authority).
 
 ## Reproducing
 

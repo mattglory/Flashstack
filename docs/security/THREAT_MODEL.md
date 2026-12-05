@@ -60,7 +60,7 @@ Line numbers refer to `83d08de`.
 | 12 | Oracle resolution and staleness | oracle-v2, sbtc-pool-v2 | The share price has no usable resolution and reads 0 mid-loan (F-11, F-12) | **CONFIRMED** |
 | 13 | Malicious asset | pool-v3 | Deposit or borrow an asset that was never listed | **MITIGATED** |
 | 14 | Unexpected token behavior | pool-v3 | A listed fee-on-transfer, rebasing or mutable-decimals token | **POSSIBLE-REQUIRES-REVIEW** |
-| 15 | Unexpected token behavior | sbtc-core, sbtc-pool-v2 | Canonical sBTC behaves as a plain SIP-010 | **UNVERIFIED** |
+| 15 | Unexpected token behavior | sbtc-core, sbtc-pool-v2 | Canonical sBTC behaves as a plain SIP-010 | **MITIGATED** |
 | 16 | Multi-asset accounting | pool-v3 | One asset's activity moves another asset's shares or reserve | **MITIGATED** |
 | 17 | Multi-asset accounting | pool-v3 | The receiver allowlist has no asset dimension (CR-2) | **CONFIRMED** |
 | 18 | Unauthorized admin | all cores and pools | A non-admin calls an admin function | **MITIGATED** |
@@ -75,7 +75,7 @@ Line numbers refer to `83d08de`.
 | 27 | Custody | live cores and pools | One admin key, no multisig or timelock | **CONFIRMED** |
 | 28 | Custody | gen-2 deployer `SP20XD46…` | What the deployer key still controls | **CONFIRMED** (Low) |
 
-**Counts (28 rows):** 10 CONFIRMED · 1 POSSIBLE-REQUIRES-REVIEW · 9 MITIGATED · 7 FIXED · 1 UNVERIFIED.
+**Counts (28 rows):** 10 CONFIRMED · 1 POSSIBLE-REQUIRES-REVIEW · 10 MITIGATED · 7 FIXED · 0 UNVERIFIED.
 
 ---
 
@@ -238,12 +238,15 @@ Line numbers refer to `83d08de`.
 - **Defense:** only the admin allowlist. No listing policy is written down, and nothing tests this.
 - **Follow-up (new bead):** write the pool-v3 listing policy (no fee-on-transfer, rebasing or mutable-decimals tokens; at most 8 decimals). Add a fee-on-transfer test token to pin the behaviour.
 
-## 15. Unexpected token behavior, canonical sBTC: UNVERIFIED
+## 15. Unexpected token behavior, canonical sBTC: MITIGATED
 
 - `flashstack-sbtc-core` and `flashstack-sbtc-pool-v2` call the canonical `SM3VDXK3…sbtc-token` for `transfer` and `get-balance`. The solvency measurement trusts that `get-balance`.
-- The test suite runs against a local mock (`contracts/sbtc-token.clar`), not the canonical token.
-- This review has not read the canonical token's source to confirm it has no transfer hooks or protocol-controlled balance changes that could move a balance mid-loan.
-- **Next step:** read the deployed source once before the audit. It's a single read, not a finding.
+- **Verified:** the canonical source was read on 2026-10-16 and compared against the simnet mock in [CANONICAL_SBTC_REVIEW.md](CANONICAL_SBTC_REVIEW.md). No transfer hooks, no fee on transfer, no pause switch. One real difference: `get-balance` returns available **plus locked** balance, and locked sBTC can't be transferred.
+- **Defense:** the only public way to lock sBTC (`sbtc-withdrawal.initiate-withdrawal-request`) locks `tx-sender`'s own balance, and every sBTC lender calls its receiver **outside** `as-contract` — so inside the callback `tx-sender` is the borrower, never the lender, and no receiver can lock a lender's balance. Live reads (2026-10-16): locked balance is `u0` for both live lenders.
+- **Tests:**
+  - `sbtc-lender-callback-context.test.ts`: source check that fails CI if any of the five sBTC lenders ever wraps its receiver call in `as-contract` (the one change that would break the defense above).
+  - `real-sbtc-withdrawal-lock.test.ts`: against the real `sbtc-withdrawal` source at its canonical principal — a withdrawal request inside a loan callback locks the **borrower's** 1,000 sats, the core's locked balance stays `u0`, and the control shows the same request from a contract locks that contract's sBTC without moving its `get-balance`.
+- **Residual (external, not FlashStack's):** the sBTC signer set's governance role can reassign the protocol contracts, which can mint, burn or lock **any** holder's sBTC. Inherent to sBTC; listed as an external dependency in [AUDIT_SCOPE.md](AUDIT_SCOPE.md).
 
 ## 16. Multi-asset isolation: MITIGATED
 
