@@ -163,7 +163,7 @@
 ;; Step 1 of 2: propose a new admin. Takes effect ONLY after accept-admin.
 ;; (BC1 fix: a one-step self-gated transfer can permanently brick governance if
 ;; admin is set to a principal nobody controls.)
-(define-public (set-admin (new-admin principal))
+(define-public (transfer-admin (new-admin principal))
   (begin
     (asserts! (is-eq tx-sender (var-get admin)) ERR-NOT-ADMIN)
     (ok (var-set pending-admin (some new-admin)))

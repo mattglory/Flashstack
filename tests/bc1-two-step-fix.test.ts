@@ -17,7 +17,7 @@ const DEAD = "ST000000000000000000002AMW42H"; // no key exists — models a fat-
 const CASES = [
   { name: "flashstack-sbtc-pool-v3", propose: "transfer-admin", errNotPending: 711 },
   { name: "flashstack-stx-pool-v3",  propose: "transfer-admin", errNotPending: 410 },
-  { name: "flashstack-sbtc-core-v2", propose: "set-admin",      errNotPending: 312 },
+  { name: "flashstack-sbtc-core-v2", propose: "transfer-admin", errNotPending: 312 },
   { name: "flashstack-stx-core-v2",  propose: "transfer-admin", errNotPending: 309 },
 ];
 

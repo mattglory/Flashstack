@@ -79,7 +79,7 @@ const SPECS: Spec[] = [
     ],
   },
   {
-    contract: "flashstack-sbtc-core-v2", propose: "set-admin", NOT_ADMIN: 310n, NOT_PENDING: 312n,
+    contract: "flashstack-sbtc-core-v2", propose: "transfer-admin", NOT_ADMIN: 310n, NOT_PENDING: 312n,
     adminFns: (w) => [
       ["set-paused", [Cl.bool(false)]],
       ["set-fee-basis-points", [Cl.uint(5)]],

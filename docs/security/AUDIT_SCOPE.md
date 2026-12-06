@@ -173,10 +173,6 @@ declare load-bearing:
   immutable, so this cannot be patched. The undeployed Tier 2 v3 pools had the identical
   defect — inherited from the v2 sources they're built on — and it is **fixed as of PR #68**:
   `deposit` now asserts the pause flag, with 8 mutation-checked regression tests.
-- **Admin-transfer naming differs.** Four contracts propose with `transfer-admin`;
-  `flashstack-sbtc-core-v2` uses `set-admin`. All five accept with `accept-admin`. All are
-  undeployed, so this can still be unified; until it is, an operations runbook written
-  against one name fails against the other.
 - The four deployed contracts with a one-step admin transfer (finding `BC1`) stay that way;
   the two-step fix exists only in the undeployed successors.
 
