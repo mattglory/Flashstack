@@ -1,6 +1,6 @@
 # Canonical sBTC vs the simnet mock
 
-Tracked in `Flashstack-ajv.5.2`, and the threat model's UNVERIFIED row 15 points here. The sBTC core and pools check solvency by comparing balances before and after each loan. They trust the token's `get-balance` and `transfer`, but most sBTC tests run against the local mock `contracts/sbtc-token.clar`. This page compares the two.
+Tracked in `Flashstack-ajv.5.2`, and the threat model's row 15 points here. The sBTC core and pools check solvency by comparing balances before and after each loan. They trust the token's `get-balance` and `transfer`, but most sBTC tests run against the local mock `contracts/sbtc-token.clar`. This page compares the two.
 
 - **Canonical:** `SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token` (158 lines). The source was fetched from Hiro on 2026-10-16, together with `sbtc-registry` and `sbtc-withdrawal`, the contracts that hold its protocol roles.
 - **Mock:** `contracts/sbtc-token.clar` at `aa9b9fc`.
@@ -71,8 +71,8 @@ What it would mean for FlashStack:
 
 Neither is reachable by anyone outside the signer set. The audit packet should list it as an external dependency.
 
-## Mock gaps (proposed, not written)
+## Mock gaps
 
-1. **Pin the locked-balance invariant.** Simnet already loads the real token through the requirement chain; `tests/hk-sbtc-real-receiver-v2.test.ts` mints real sBTC through `sbtc-deposit` as the registry signer. Add a test where a receiver's callback calls `sbtc-withdrawal.initiate-withdrawal-request` against the real `flashstack-sbtc-core` (by its mainnet principal). Assert that it locks the **borrower's** sBTC, and that `get-balance-locked` for the core stays `u0`.
-2. **Add an "outside `as-contract`" guard.** Add a test that fails if any sBTC lender's receiver call (`execute-sbtc-flash` / `execute-flash`) sits inside an `as-contract` form. A simple source check is enough, in the style of `canonical-copy-drift.test.ts`. This pins the invariant above.
-3. **Optionally bring the mock closer to the real token:** add the `contract-caller == sender` branch and a `get-balance-available` read. Do this only if a test needs it. Changing the mock's `transfer` auth would shift what the existing sBTC tests prove, so it needs its own review.
+1. **Pin the locked-balance invariant.** **Written and merged (#132).** `tests/real-sbtc-withdrawal-lock.test.ts` runs a receiver whose callback calls `sbtc-withdrawal.initiate-withdrawal-request` against the real `flashstack-sbtc-core` (by its mainnet principal, with the verbatim mainnet `sbtc-withdrawal` source sha256-pinned in `tests/fixtures/sbtc-withdrawal.clar`). It asserts that the request locks the **borrower's** sBTC and that `get-balance-locked` for the core stays `u0`; the control shows the same request with a contract as `tx-sender` locks that contract's sBTC while its `get-balance` doesn't move.
+2. **"Outside `as-contract`" guard.** **Written and merged.** `tests/sbtc-lender-callback-context.test.ts` is a source check in the style of `canonical-copy-drift.test.ts`: it fails if any sBTC lender's receiver call sits inside an `as-contract` form, pinning the invariant above.
+3. **Optionally bring the mock closer to the real token:** add the `contract-caller == sender` branch and a `get-balance-available` read. Still deferred — do this only if a test needs it. Changing the mock's `transfer` auth would shift what the existing sBTC tests prove, so it needs its own review.
