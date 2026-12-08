@@ -95,7 +95,7 @@ from likelihood.
 
 | Contract | Fix | Source |
 |---|---|---|
-| `flashstack-sbtc-core-v2` | `set-admin` proposes; `accept-admin` commits | `contracts/flashstack-sbtc-core-v2.clar:166,175` |
+| `flashstack-sbtc-core-v2` | `transfer-admin` + `accept-admin` | `contracts/flashstack-sbtc-core-v2.clar:166,175` |
 | `flashstack-stx-pool-v3` | `transfer-admin` + `accept-admin` | `contracts/flashstack-stx-pool-v3.clar:230,239` |
 | `flashstack-sbtc-pool-v3` | `transfer-admin` + `accept-admin` | `contracts/flashstack-sbtc-pool-v3.clar:220,229` |
 | `flashstack-pool-v3` | `transfer-admin` + `accept-admin` | `contracts/flashstack-pool-v3.clar:150,160` |

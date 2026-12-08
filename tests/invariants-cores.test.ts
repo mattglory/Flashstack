@@ -178,7 +178,7 @@ for (const C of CORES) {
                 ["set-fee-basis-points", [Cl.uint(50)]],
                 ["set-paused", [Cl.bool(!paused)]],
                 ["set-max-single-loan", [Cl.uint(1)]],
-                [C.asset === "stx" ? "transfer-admin" : "set-admin", [Cl.principal(w)]],
+                ["transfer-admin", [Cl.principal(w)]],
               ];
               const [fn, args] = fns[a.fn];
               expectRes(call(C.core, fn, args, w), C.E.NOT_ADMIN, `C4 non-admin ${fn}`, step);
