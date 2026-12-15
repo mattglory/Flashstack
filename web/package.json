@@ -13,7 +13,7 @@
     "@stacks/connect": "^8.2.6",
     "@stacks/network": "^7.8.0",
     "@stacks/transactions": "^7.8.0",
-    "next": "^16.5.0",
+    "next": "^16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -22,8 +22,8 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.0",
-    "postcss": "^8.5.34",
+    "eslint-config-next": "^16.5.1",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.4.5",
     "vitest": "^4.1.12"
