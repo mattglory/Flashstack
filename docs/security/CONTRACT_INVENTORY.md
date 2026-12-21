@@ -21,12 +21,36 @@ No key material was used or requested. All reads are public and unauthenticated.
 |---|---|---|
 | `SP3TGRVG7DKGFVRTTVGGS60S59R916FWB4DAB9STZ` | **Generation-1 deployer.** Published the original `flashstack-core` flash-*mint* system, `sbtc-token`, the `flash-receiver-trait` and `stx-flash-receiver-trait`, and the gen-1 receiver library. | Legacy. Treated as precautionarily dead. Its contracts are immutable and still resolve on chain. |
 | `SP20XD46NGAX05ZQZDKFYCCX49A3852BQABNP0VG5` | **Generation-2 deployer.** Published the live reserve-model cores, the v1 LP pools + oracle, and the live receiver library. | Legacy as a *key*; its **contracts are the live system**. Admin rights on them have been rotated away (see §4). |
-| `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG` | **Current secure admin wallet.** Published the hardened v2 pools + oracle-v2, and is the `admin` of record on every live FlashStack contract checked. | Current. |
+| `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG` | **Former secure admin wallet — compromised, admin rights rotated away 2026-11-03.** Still the deployer of record for the hardened v2 pools + oracle-v2 (deployer status is a separate, unaffected fact). | **Retired as admin.** May still hold other non-admin roles on some contracts (LP shares, vault-owner, contract-owner) — tracked separately by the Security & Contract Lead, not reflected in this inventory. |
+| `SP1PE9G0AXEA7333PWA82YGNDZ57WGJK0RNKF7JYY` | **Current secure admin wallet**, since 2026-11-03. Interim key, pending a hardware-wallet migration. | Current. |
 
-> **VERIFIED.** `get-admin` on all six live cores/pools returns the same principal,
-> `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG`. Admin authority is therefore **not**
-> held by either deployer key. This is consistent with ROADMAP's "deployer key
-> rotated (2026-06-12)".
+> **UPDATED 2026-12-21** (original evidence date below, 2026-09-15, had gone stale).
+> `get-admin` on all four of the live one-step-admin contracts — `flashstack-stx-core`,
+> `flashstack-sbtc-core`, `flashstack-stx-pool-v2`, `flashstack-sbtc-pool-v2` — now
+> returns `SP1PE9G0AXEA7333PWA82YGNDZ57WGJK0RNKF7JYY`, confirmed by direct on-chain read
+> just now, not carried over from the original evidence date. **Do not treat
+> `SPR9PQAN…` as the current admin of anything** — its key was compromised, and every
+> rotation below is independently verified `success` on chain, argument decoded from
+> the tx's own calldata: `flashstack-stx-core`
+> ([`0x20cababa…`](https://explorer.hiro.so/txid/0x20cababa89a55872e644120bb85451d7e8291d48cfdbff3788cedc9c4288dc8a?chain=mainnet),
+> 2026-10-30), `flashstack-sbtc-core`
+> ([`0xabaa90f7…`](https://explorer.hiro.so/txid/0xabaa90f756b4ff003e01f96339125151889cf1109ebb51926d5f12acffae088b?chain=mainnet),
+> 2026-11-03), `flashstack-stx-pool-v2`
+> ([`0x24e74add…`](https://explorer.hiro.so/txid/0x24e74add00557e9bc453c3aea041966ebb8515e7cad2b14b9e6cdb8e2b9bc467?chain=mainnet),
+> 2026-11-03), `flashstack-sbtc-pool-v2`
+> ([`0xdee51740…`](https://explorer.hiro.so/txid/0xdee5174047d3b8f89f27efa0b02cfa893d022010d00ef6a564b1d86df22685d1?chain=mainnet),
+> 2026-11-03) — all one-step, no `accept-admin` needed. `flashstack-pool-oracle-v2` has
+> no admin to rotate (immutable `POOL` constant, unaffected). The two v1 pools
+> (`flashstack-stx-pool`, `flashstack-sbtc-pool`) were **not** rotated to `SP1PE9G0…` —
+> their admin went to the burn address the same day instead, a separate remediation; see
+> [`V1_POOLS_DISPOSITION.md`](V1_POOLS_DISPOSITION.md).
+>
+> **Original 2026-09-15 verification (historical, superseded above).** `get-admin` on
+> all six live cores/pools had returned the same principal,
+> `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG`. Admin authority was therefore not held by
+> either deployer key. This was consistent with ROADMAP's "deployer key rotated
+> (2026-06-12)" — a different, earlier rotation than the one above. **Do not rely on
+> this paragraph for current state.**
 
 ---
 
@@ -82,7 +106,8 @@ forever at that principal — which is why several contracts carry a version suf
 
 ## 4. POOL-V3 / AUDIT TARGET — undeployed
 
-**VERIFIED NOT DEPLOYED** at either `SP20XD46…` or `SPR9PQAN…` (404 on both):
+**VERIFIED NOT DEPLOYED** at `SP20XD46…`, `SPR9PQAN…`, or the current admin wallet
+`SP1PE9G0…` (404 on all three, re-checked 2026-12-21):
 
 | Contract | Repo path | Purpose |
 |---|---|---|
