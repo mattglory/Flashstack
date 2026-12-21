@@ -14,17 +14,35 @@ touching a private key, and no recovery of an old key is proposed.**
 | Band | Principal | What it still controls |
 |---|---|---|
 | **OLD / precautionarily dead** | `SP3TGRVG7DKGFVRTTVGGS60S59R916FWB4DAB9STZ` (gen-1 deployer) | Nothing in the current system. Its contracts remain immutable and live; the traits it published are still referenced by the live contracts, but a trait confers no authority. |
-| **OLD / precautionarily dead** | `SP20XD46NGAX05ZQZDKFYCCX49A3852BQABNP0VG5` (gen-2 deployer) | Nothing. It *published* the live cores and pools, but publishing confers no ongoing rights in Clarity, and `get-admin` on each of its contracts returns the secure wallet, not itself. **VERIFIED.** |
-| **CURRENT / live** | `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG` (secure admin wallet) | `admin` of record on **all six** live cores and pools, across both deployers. Also the deployer of the v2 pools and oracle-v2. |
+| **OLD / precautionarily dead** | `SP20XD46NGAX05ZQZDKFYCCX49A3852BQABNP0VG5` (gen-2 deployer) | Nothing. It *published* the live cores and pools, but publishing confers no ongoing rights in Clarity, and `get-admin` on each of its contracts returns the current admin wallet, not itself. **VERIFIED.** |
+| **RETIRED — compromised 2026-11-03** | `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG` | No admin rights on anything, as of the rotation below. Still the **deployer of record** for the v2 pools + oracle-v2 (a separate, unaffected fact) and may still hold other non-admin roles on some contracts (LP shares, vault-owner, contract-owner) — tracked separately by the Security & Contract Lead. |
+| **CURRENT / live** | `SP1PE9G0AXEA7333PWA82YGNDZ57WGJK0RNKF7JYY` (interim secure admin wallet, since 2026-11-03) | `admin` of record on **all four** one-step-admin live contracts (both cores, both v2 pools). Interim, pending a hardware-wallet migration — the single-point-of-failure risk below applies in full. |
 | **UNDEPLOYED / audit target** | n/a | `flashstack-pool-v3`, `flashstack-{stx,sbtc}-pool-v3`, `flashstack-sbtc-core-v2` — admin will be whoever publishes them. |
 
-> **FACT.** `get-admin` returned the same principal on `flashstack-stx-core`,
-> `flashstack-sbtc-core`, `flashstack-stx-pool`, `flashstack-sbtc-pool`,
-> `flashstack-stx-pool-v2` and `flashstack-sbtc-pool-v2`:
-> `0x070516309b5d55d9bb1cb6b857450acd8a2fc338982930` → `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG`.
+> **UPDATED 2026-12-21.** `get-admin` on all four of the live one-step-admin contracts
+> (`flashstack-stx-core`, `flashstack-sbtc-core`, `flashstack-stx-pool-v2`,
+> `flashstack-sbtc-pool-v2`) now returns `SP1PE9G0AXEA7333PWA82YGNDZ57WGJK0RNKF7JYY`,
+> confirmed by direct on-chain read just now. Each rotation is independently verified
+> `success` on chain: `flashstack-stx-core`
+> ([`0x20cababa…`](https://explorer.hiro.so/txid/0x20cababa89a55872e644120bb85451d7e8291d48cfdbff3788cedc9c4288dc8a?chain=mainnet),
+> 2026-10-30), `flashstack-sbtc-core`
+> ([`0xabaa90f7…`](https://explorer.hiro.so/txid/0xabaa90f756b4ff003e01f96339125151889cf1109ebb51926d5f12acffae088b?chain=mainnet),
+> 2026-11-03), `flashstack-stx-pool-v2`
+> ([`0x24e74add…`](https://explorer.hiro.so/txid/0x24e74add00557e9bc453c3aea041966ebb8515e7cad2b14b9e6cdb8e2b9bc467?chain=mainnet),
+> 2026-11-03), `flashstack-sbtc-pool-v2`
+> ([`0xdee51740…`](https://explorer.hiro.so/txid/0xdee5174047d3b8f89f27efa0b02cfa893d022010d00ef6a564b1d86df22685d1?chain=mainnet),
+> 2026-11-03) — all one-step, no `accept-admin` needed. `flashstack-pool-oracle-v2` has
+> no admin to rotate. The two v1 pools were **not** rotated to `SP1PE9G0…` — their admin
+> went to the burn address the same day instead, see
+> [`V1_POOLS_DISPOSITION.md`](V1_POOLS_DISPOSITION.md).
 >
-> This **matches Matt's handover** ("v2 secure admin wallet"). Rotation is complete
-> on every live contract checked — not partially applied.
+> **Original 2026-09-15 fact (historical, superseded above).** `get-admin` had returned
+> the same principal on `flashstack-stx-core`, `flashstack-sbtc-core`,
+> `flashstack-stx-pool`, `flashstack-sbtc-pool`, `flashstack-stx-pool-v2` and
+> `flashstack-sbtc-pool-v2`: `0x070516309b5d55d9bb1cb6b857450acd8a2fc338982930` →
+> `SPR9PQANV6XHSDNRAX2GNKCA5Z1KH61961KE0BYG`. That matched Matt's handover at the time
+> ("v2 secure admin wallet") and rotation was complete on every live contract checked —
+> not partially applied. **Do not rely on this paragraph for current state.**
 
 **Single point of failure (INFERENCE, stated plainly):** that is one hot key with
 admin rights over the entire live protocol, including reserve withdrawal. There is no
