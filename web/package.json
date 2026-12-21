@@ -36,6 +36,9 @@
     },
     "decode-uri-component": "^0.5.1",
     "source-map-js": "^1.2.2",
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.8",
+    "@stacks/connect": {
+      "semver": "^7.8.6"
+    }
   }
 }
