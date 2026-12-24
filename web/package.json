@@ -38,7 +38,8 @@
     "source-map-js": "^1.2.2",
     "minimatch": "^11.0.8",
     "@stacks/connect": {
-      "semver": "^7.8.6"
+      "semver": "^7.8.6",
+      "es-toolkit": "^1.53.1"
     }
   }
 }
