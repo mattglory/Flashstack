@@ -37,9 +37,9 @@
     "decode-uri-component": "^0.5.1",
     "source-map-js": "^1.2.2",
     "minimatch": "^11.0.8",
+    "es-toolkit": "^1.53.1",
     "@stacks/connect": {
-      "semver": "^7.8.6",
-      "es-toolkit": "^1.53.1"
+      "semver": "^7.8.6"
     }
   }
 }
